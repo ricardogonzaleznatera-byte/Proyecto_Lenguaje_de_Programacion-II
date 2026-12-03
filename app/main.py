@@ -1,12 +1,21 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import PlainTextResponse
 
-from app.schemas import ToneRequest, ToneResponse
+from app import ai_service
+from app.schemas import Language, ToneRequest, ToneResponse
 
 app = FastAPI(
     title="Traductor y Adaptador de Tono Corporativo",
     description="Microservicio que transforma mensajes informales en correos profesionales.",
-    version="0.1.0",
+    version="0.3.0",
 )
+
+
+async def run_adaptation(request: ToneRequest) -> ToneResponse:
+    try:
+        return await ai_service.adapt_tone(request)
+    except ai_service.AIServiceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message)
 
 
 @app.get("/health")
@@ -16,10 +25,11 @@ async def health_check():
 
 @app.post("/adapt-tone", response_model=ToneResponse)
 async def adapt_tone(request: ToneRequest):
-    # Endpoint TEMPORAL: aún no usa IA, solo devuelve datos de prueba.
-    return ToneResponse(
-        subject="(asunto de prueba)",
-        body=f"Mensaje recibido: {request.message}",
-        direction=request.direction,
-        target_language=request.target_language,
-    )
+    return await run_adaptation(request)
+
+
+@app.post("/adapt-tone/text", response_class=PlainTextResponse)
+async def adapt_tone_text(request: ToneRequest):
+    result = await run_adaptation(request)
+    label = "Asunto" if result.target_language == Language.ES else "Subject"
+    return f"{label}: {result.subject}\n\n{result.body}"
