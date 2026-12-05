@@ -92,12 +92,14 @@ def build_instructions(request: ToneRequest) -> str:
 async def _post_with_retries(
     client: httpx.AsyncClient, model: str, headers: dict, payload: dict
 ) -> httpx.Response:
-    url = f"{AI_BASE_URL}/models/{model}:generateContent"
+    url = f"{AI_BASE_URL}/chat/completions"
     last_error: AIServiceError | None = None
 
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
-            response = await client.post(url, headers=headers, json=payload)
+            response = await client.post(
+                url, headers=headers, json={**payload, "model": model}
+            )
             response.raise_for_status()
             return response
         except httpx.TimeoutException:
@@ -107,8 +109,12 @@ async def _post_with_retries(
         except httpx.HTTPStatusError as exc:
             status = exc.response.status_code
             if status == 429:
+                # No se reintenta con el mismo modelo, pero se marca como
+                # "retryable" para que adapt_tone() pruebe el modelo de respaldo.
                 raise AIServiceError(
-                    "Se alcanzó el límite de uso de la IA. Intenta en un momento.", 429
+                    "Se alcanzó el límite de uso de la IA. Intenta en un momento.",
+                    429,
+                    retryable=True,
                 ) from exc
             error = AIServiceError(
                 f"La IA devolvió un error (código {status}).",
@@ -139,14 +145,16 @@ async def _post_with_retries(
 async def adapt_tone(request: ToneRequest) -> ToneResponse:
     check_settings()
 
-    headers = {"x-goog-api-key": AI_API_KEY, "Content-Type": "application/json"}
+    headers = {
+        "Authorization": f"Bearer {AI_API_KEY}",
+        "Content-Type": "application/json",
+    }
     payload = {
-        "system_instruction": {"parts": [{"text": build_instructions(request)}]},
-        "contents": [{"role": "user", "parts": [{"text": request.message}]}],
-        "generationConfig": {
-            "responseMimeType": "application/json",
-            "thinkingConfig": {"thinkingLevel": "low"},
-        },
+        "messages": [
+            {"role": "system", "content": build_instructions(request)},
+            {"role": "user", "content": request.message},
+        ],
+        "response_format": {"type": "json_object"},
     }
 
     async with httpx.AsyncClient(timeout=AI_TIMEOUT_SECONDS) as client:
@@ -161,7 +169,7 @@ async def adapt_tone(request: ToneRequest) -> ToneResponse:
 
     try:
         data = response.json()
-        raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
+        raw_text = data["choices"][0]["message"]["content"]
         result = json.loads(raw_text)
         return ToneResponse(
             subject=result["subject"],
