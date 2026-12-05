@@ -1,4 +1,10 @@
+# Claves y variables de entorno (NUNCA subir)
+.env
+
+# Entornos virtuales
+venv/
 .venv/
+
+# Python
 __pycache__/
 *.pyc
-.env
