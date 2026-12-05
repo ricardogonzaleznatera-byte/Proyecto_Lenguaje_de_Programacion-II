@@ -1,5 +1,7 @@
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 
 from app import ai_service
 from app.schemas import Language, ToneRequest, ToneResponse
@@ -9,6 +11,14 @@ app = FastAPI(
     description="Microservicio que transforma mensajes informales en correos profesionales.",
     version="0.3.0",
 )
+
+
+STATIC_DIR = Path(__file__).parent / "static"
+
+
+@app.get("/", include_in_schema=False)
+async def index():
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 async def run_adaptation(request: ToneRequest) -> ToneResponse:

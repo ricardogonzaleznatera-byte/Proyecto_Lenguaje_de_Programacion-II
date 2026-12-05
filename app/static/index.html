@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tono Corporativo</title>
+<style>
+:root{
+  --cream:#FFF8F0; --caramel:#C08552; --brown:#8C5A3C; --dark:#4B2E2B;
+  --paper:#FFFDF9; --line:rgba(75,46,43,.16); --sand:#F4E6D6;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--sans);background:var(--cream);color:var(--dark);display:grid;grid-template-columns:280px 1fr;height:100dvh}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--caramel);outline-offset:2px}
+
+/* Barra lateral */
+aside{background:var(--dark);color:var(--cream);display:flex;flex-direction:column;padding:22px 16px;min-height:0}
+.brand{font-family:var(--serif);font-size:22px;line-height:1.15;margin:2px 6px 0}
+.brand small{display:block;font-family:var(--sans);font-size:13px;color:#E2C3A3;margin-top:6px}
+.new{margin:22px 0 14px;background:transparent;border:1px solid rgba(255,248,240,.35);border-radius:999px;padding:10px 16px;text-align:left;cursor:pointer;color:var(--cream)}
+.new:hover{background:rgba(255,248,240,.1)}
+.hist-h{font-size:13px;color:#E2C3A3;margin:6px 8px}
+#hist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px;min-height:0}
+#hist button{background:none;border:0;border-radius:10px;text-align:left;padding:9px 10px;cursor:pointer;color:var(--cream)}
+#hist button:hover{background:rgba(255,248,240,.1)}
+#hist b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hist span{font-size:12px;color:#E2C3A3}
+.hist-empty{font-size:13px;color:#E2C3A3;padding:8px 10px}
+.status{font-size:13px;color:#E2C3A3;margin:12px 8px 0;display:flex;gap:8px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#9b8577}
+.dot.ok{background:#8fd18a}.dot.bad{background:#ff9a8a}
+
+/* Principal */
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 28px;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;background:var(--sand);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px;color:var(--brown)}
+.seg button[aria-pressed=true]{background:var(--brown);color:var(--cream)}
+#chat{flex:1;overflow:auto;padding:28px;display:flex;flex-direction:column;gap:20px;min-height:0}
+.wrap{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+
+.empty{margin:auto;text-align:center;max-width:560px;padding:10px}
+.empty h1{font-family:var(--serif);font-weight:500;font-size:clamp(34px,6vw,54px);line-height:1.08;margin:0 0 14px;color:var(--dark)}
+.empty p{margin:0 auto 22px;color:var(--brown);line-height:1.55;max-width:46ch}
+.chips{display:flex;flex-direction:column;gap:8px;align-items:center}
+.chip{background:var(--paper);border:1px solid var(--caramel);border-radius:14px;padding:10px 16px;cursor:pointer;max-width:100%;text-align:left}
+.chip:hover{background:var(--sand)}
+
+.me{align-self:flex-end;max-width:80%;background:var(--dark);color:var(--cream);border-radius:18px 18px 4px 18px;padding:12px 16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.letter{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--caramel);border-radius:6px 16px 16px 6px;padding:20px 24px;box-shadow:0 1px 0 var(--line)}
+.letter .subj{font-family:var(--serif);font-size:20px;line-height:1.3;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.letter .subj i{font-style:normal;font-family:var(--sans);font-size:13px;color:var(--brown);display:block;margin-bottom:4px}
+.letter .body{font-family:var(--serif);font-size:17px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;max-width:68ch}
+.acts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.acts button{background:var(--sand);border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;font-size:14px;color:var(--dark)}
+.acts button:hover{background:#ecd5bd}
+.err{border-left-color:#a33a2c}
+.err .body{font-family:var(--sans);font-size:15px;color:#7a2a1f}
+.think{display:inline-flex;gap:5px;align-items:center;color:var(--brown)}
+.think s{width:7px;height:7px;border-radius:50%;background:var(--caramel);animation:b 1s infinite ease-in-out}
+.think s:nth-child(2){animation-delay:.15s}.think s:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+/* Redactor */
+form{padding:14px 28px 22px;border-top:1px solid var(--line)}
+.box{max-width:760px;margin:0 auto;background:var(--paper);border:1.5px solid var(--caramel);border-radius:18px;padding:12px 14px}
+textarea{width:100%;border:0;background:none;resize:none;min-height:56px;max-height:180px;line-height:1.5;padding:2px}
+textarea:focus-visible{outline:none}
+.box:focus-within{outline:3px solid rgba(192,133,82,.45)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.row input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:999px;background:var(--cream);padding:8px 14px;font-size:14px}
+.count{font-size:13px;color:var(--brown)}
+.send{background:var(--dark);color:var(--cream);border:0;border-radius:999px;padding:10px 22px;font-weight:600;cursor:pointer}
+.send:hover:not(:disabled){background:var(--brown)}
+.send:disabled{opacity:.45;cursor:not-allowed}
+
+@media (max-width:820px){
+  body{grid-template-columns:1fr}
+  aside{display:none}
+  header,#chat,form{padding-left:16px;padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce){.think s{animation:none;opacity:.7}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">Tono corporativo<small>Traduce y ajusta el tono de tus mensajes</small></div>
+  <button class="new" id="newBtn" type="button">Nueva conversación</button>
+  <div class="hist-h">Historial</div>
+  <div id="hist"></div>
+  <div class="status"><span class="dot" id="dot"></span><span id="stat">Comprobando servidor…</span></div>
+</aside>
+
+<main>
+  <header>
+    <div class="seg" role="group" aria-label="Sentido del cambio" id="segDir">
+      <button type="button" data-v="informal_to_corporate" aria-pressed="true">Informal a corporativo</button>
+      <button type="button" data-v="corporate_to_informal" aria-pressed="false">Corporativo a informal</button>
+    </div>
+    <div class="seg" role="group" aria-label="Idioma de salida" id="segLang">
+      <button type="button" data-v="es" aria-pressed="true">Español</button>
+      <button type="button" data-v="en" aria-pressed="false">English</button>
+    </div>
+  </header>
+
+  <section id="chat" aria-live="polite"></section>
+
+  <form id="form">
+    <div class="box">
+      <textarea id="msg" maxlength="2000" rows="2" placeholder="Escribe el mensaje que quieres transformar" aria-label="Mensaje"></textarea>
+      <div class="row">
+        <input id="rcp" maxlength="100" placeholder="Destinatario (opcional), por ejemplo: gerente de RR. HH." aria-label="Destinatario">
+        <span class="count" id="cnt">0 / 2000</span>
+        <button class="send" id="send" type="submit" disabled>Transformar</button>
+      </div>
+    </div>
+  </form>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const DIRS = {informal_to_corporate: "Informal a corporativo", corporate_to_informal: "Corporativo a informal"};
+const EX = {
+  informal_to_corporate: ["oye jefe, no voy a llegar hoy, se me dañó el carro", "necesito q me manden el informe ya, es urgente", "no puedo ir a la reunión de mañana, me salió otra cosa"],
+  corporate_to_informal: ["Le agradecería confirmar su asistencia a la reunión del jueves a las 10:00.", "Quedo atento a sus comentarios sobre la propuesta enviada."]
+};
+let direction = "informal_to_corporate", lang = "es", busy = false;
+let history = (() => { try { return JSON.parse(localStorage.getItem("tono_hist") || "[]"); } catch { return []; } })();
+const saveHist = () => { try { localStorage.setItem("tono_hist", JSON.stringify(history.slice(0, 30))); } catch {} };
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function scrollDown() { const c = $("#chat"); c.scrollTop = c.scrollHeight; }
+function wrap() { let w = $("#chat .wrap"); if (!w) { $("#chat").replaceChildren(); w = el("div", "wrap"); $("#chat").append(w); } return w; }
+
+function showEmpty() {
+  const box = el("div", "empty");
+  box.append(el("h1", null, "Dilo como quieras. Envíalo como debe ser."));
+  box.append(el("p", null, "Pega un mensaje informal o mal redactado y lo convierto en un correo profesional, o al revés, en español o inglés."));
+  const chips = el("div", "chips");
+  EX[direction].forEach(t => { const b = el("button", "chip", t); b.type = "button"; b.onclick = () => { $("#msg").value = t; syncInput(); $("#msg").focus(); }; chips.append(b); });
+  box.append(chips);
+  $("#chat").replaceChildren(box);
+}
+
+function letter(card, res, req) {
+  card.replaceChildren();
+  const subj = el("div", "subj"); subj.append(el("i", null, req.target_language === "es" ? "Asunto" : "Subject"), document.createTextNode(res.subject));
+  card.append(subj, el("div", "body", res.body));
+  const acts = el("div", "acts");
+  const copy = el("button", null, "Copiar"); copy.type = "button";
+  copy.onclick = async () => {
+    const label = req.target_language === "es" ? "Asunto" : "Subject";
+    try { await navigator.clipboard.writeText(label + ": " + res.subject + "\n\n" + res.body); copy.textContent = "Copiado"; } catch { copy.textContent = "No se pudo copiar"; }
+    setTimeout(() => copy.textContent = "Copiar", 1600);
+  };
+  const again = el("button", null, "Volver a generar"); again.type = "button"; again.onclick = () => send(req, true);
+  acts.append(copy, again); card.append(acts);
+}
+
+function fail(card, text) {
+  card.classList.add("err"); card.replaceChildren(el("div", "body", text));
+}
+
+function errText(data, status) {
+  const d = data && data.detail;
+  if (typeof d === "string") return d;
+  if (Array.isArray(d)) return "Revisa el mensaje: " + d.map(x => x.msg).join("; ");
+  return "El servidor respondió con el error " + status + ".";
+}
+
+async function send(req, regen = false) {
+  if (busy) return;
+  busy = true; $("#send").disabled = true;
+  const w = wrap();
+  if (!regen) w.append(el("div", "me", req.message));
+  const card = el("div", "letter");
+  const t = el("span", "think"); t.append(el("s"), el("s"), el("s"), document.createTextNode(" Redactando…"));
+  card.append(t); w.append(card); scrollDown();
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 90000);
+  try {
+    const r = await fetch("/adapt-tone", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(req), signal: ctrl.signal });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(errText(data, r.status));
+    letter(card, data, req);
+    history.unshift({ id: Date.now(), req, res: { subject: data.subject, body: data.body } }); saveHist(); renderHist();
+  } catch (e) {
+    fail(card, e.name === "AbortError" ? "La solicitud tardó demasiado. Intenta de nuevo." : e instanceof TypeError ? "No se pudo conectar con el servidor. Comprueba que la API esté encendida." : e.message);
+  } finally { clearTimeout(timer); busy = false; syncInput(); scrollDown(); }
+}
+
+function renderHist() {
+  const h = $("#hist"); h.replaceChildren();
+  if (!history.length) { h.append(el("div", "hist-empty", "Aún no hay conversaciones.")); return; }
+  history.forEach(it => {
+    const b = el("button"); b.type = "button";
+    b.append(el("b", null, it.req.message), el("span", null, DIRS[it.req.direction] + " · " + it.req.target_language.toUpperCase()));
+    b.onclick = () => { const w = el("div", "wrap"); const c = el("div", "letter"); w.append(el("div", "me", it.req.message), c); $("#chat").replaceChildren(w); letter(c, it.res, it.req); };
+    h.append(b);
+  });
+}
+
+function syncInput() {
+  const v = $("#msg").value, n = v.trim().length;
+  $("#cnt").textContent = v.length + " / 2000";
+  $("#send").disabled = busy || n === 0;
+}
+
+function bindSeg(id, set) {
+  document.querySelectorAll(id + " button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(id + " button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    set(b.dataset.v);
+  });
+}
+bindSeg("#segDir", v => { direction = v; if ($("#chat .empty")) showEmpty(); });
+bindSeg("#segLang", v => { lang = v; });
+
+$("#msg").addEventListener("input", syncInput);
+$("#msg").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#form").requestSubmit(); } });
+$("#form").addEventListener("submit", e => {
+  e.preventDefault();
+  const message = $("#msg").value.trim();
+  if (!message || busy) return;
+  const req = { message, direction, target_language: lang, recipient: $("#rcp").value.trim() || null };
+  $("#msg").value = ""; syncInput(); send(req);
+});
+$("#newBtn").onclick = () => { showEmpty(); $("#msg").focus(); };
+
+fetch("/health").then(r => r.ok ? r.json() : Promise.reject()).then(() => { $("#dot").className = "dot ok"; $("#stat").textContent = "Servidor conectado"; })
+  .catch(() => { $("#dot").className = "dot bad"; $("#stat").textContent = "Servidor sin respuesta"; });
+
+showEmpty(); renderHist(); syncInput();
+</script>
+</body>
+</html>
